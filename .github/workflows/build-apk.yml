@@ -38,34 +38,23 @@ jobs:
           echo "Config.java actualizado con: $C2_SERVER"
           grep C2_SERVER android-rat/app/src/main/java/com/phish/rat/Config.java
 
-      - name: Build APK
+      - name: Generate Gradle Wrapper
         run: |
           cd android-rat
-          chmod +x gradlew 2>/dev/null || true
-          if [ ! -f gradlew ]; then
-            echo "Generando gradlew..."
-            gradle wrapper --gradle-version 8.2
-          fi
-          ./gradlew assembleRelease --no-daemon
+          gradle wrapper --gradle-version 8.2
 
-      - name: Sign APK (debug key)
+      - name: Build APK (Debug)
         run: |
-          # Firmar con debug key para pruebas
-          $ANDROID_HOME/build-tools/*/apksigner sign \
-            --ks $ANDROID_HOME/debug.keystore \
-            --ks-pass pass:android \
-            --ks-key-alias androiddebugkey \
-            android-rat/app/build/outputs/apk/release/app-release-unsigned.apk 2>/dev/null || \
-          cp android-rat/app/build/outputs/apk/release/app-release-unsigned.apk \
-             android-rat/app/build/outputs/apk/release/app-release.apk 2>/dev/null || true
+          cd android-rat
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: RatPhish-APK
-          path: android-rat/app/build/outputs/apk/release/*.apk
-          if-no-files-found: warn
+          path: android-rat/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
 
       - name: Get APK size
         run: |
-          ls -lh android-rat/app/build/outputs/apk/release/ 2>/dev/null || echo "No APK found"
+          ls -lh android-rat/app/build/outputs/apk/debug/ 2>/dev/null
