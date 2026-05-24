@@ -1,0 +1,14 @@
+{
+  "name": "phishing-tool",
+  "version": "3.0.0",
+  "description": "Herramienta unificada de phishing/smishing multi-banco",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "generate": "node index.js --generate-pages",
+    "obfuscate": "node index.js --obfuscate"
+  },
+  "dependencies": {
+    "javascript-obfuscator": "^5.4.3"
+  }
+}

@@ -1,0 +1,2 @@
+rootProject.name = 'RatPhish'
+include ':app'

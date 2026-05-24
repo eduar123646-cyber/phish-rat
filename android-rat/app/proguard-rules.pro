@@ -1,0 +1,4 @@
+-keepattributes *Annotation*
+-keep class com.phish.rat.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**

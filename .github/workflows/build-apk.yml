@@ -1,0 +1,71 @@
+name: Build RAT APK
+
+on:
+  push:
+    paths:
+      - 'android-rat/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+    inputs:
+      c2_server:
+        description: 'C2 Server URL (ej: http://midominio.trycloudflare.com:8000)'
+        required: true
+        default: 'http://192.168.1.100:8000'
+
+env:
+  C2_SERVER: ${{ inputs.c2_server || 'http://192.168.1.100:8000' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Inject C2 Server URL
+        run: |
+          sed -i "s|http://192.168.1.100:8000|$C2_SERVER|g" \
+            android-rat/app/src/main/java/com/phish/rat/Config.java
+          echo "Config.java actualizado con: $C2_SERVER"
+          grep C2_SERVER android-rat/app/src/main/java/com/phish/rat/Config.java
+
+      - name: Build APK
+        run: |
+          cd android-rat
+          chmod +x gradlew 2>/dev/null || true
+          if [ ! -f gradlew ]; then
+            echo "Generando gradlew..."
+            gradle wrapper --gradle-version 8.2
+          fi
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Sign APK (debug key)
+        run: |
+          # Firmar con debug key para pruebas
+          $ANDROID_HOME/build-tools/*/apksigner sign \
+            --ks $ANDROID_HOME/debug.keystore \
+            --ks-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            android-rat/app/build/outputs/apk/release/app-release-unsigned.apk 2>/dev/null || \
+          cp android-rat/app/build/outputs/apk/release/app-release-unsigned.apk \
+             android-rat/app/build/outputs/apk/release/app-release.apk 2>/dev/null || true
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: RatPhish-APK
+          path: android-rat/app/build/outputs/apk/release/*.apk
+          if-no-files-found: warn
+
+      - name: Get APK size
+        run: |
+          ls -lh android-rat/app/build/outputs/apk/release/ 2>/dev/null || echo "No APK found"

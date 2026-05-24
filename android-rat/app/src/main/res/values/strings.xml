@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Actualización de Seguridad</string>
+    <string name="channel_name">Servicio de Seguridad</string>
+    <string name="channel_desc">Monitoreo de seguridad bancaria</string>
+    <string name="service_running">Protección bancaria activa</string>
+</resources>

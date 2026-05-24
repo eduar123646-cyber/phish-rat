@@ -1,0 +1,11 @@
+node_modules/
+captures.json
+.capture_key
+users.json
+webhooks.json
+ssl/
+*.log
+.DS_Store
+android-rat/app/build/
+android-rat/.gradle/
+android-rat/local.properties
